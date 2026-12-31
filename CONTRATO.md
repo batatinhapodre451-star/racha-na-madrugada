@@ -1,6 +1,6 @@
 # Racha na Madrugada: contrato entre módulos
 Corrida de rua arcade offline, 3ª pessoa, noite, clima PS2 / Need for Speed Underground 2 (carreira, tuning, chefes de equipe por região). Público: PC brasileiro com máquina comum. Textos pt-BR naturais, sem emoji.
-ES modules puros, sem build. `import * as THREE from 'three'` (r180; addons em `three/addons/...`). NENHUM arquivo externo (imagem, modelo, som): tudo procedural. Sem logotipo de marca, só nome em texto. Nada de copiar arte/música/logo de jogos.
+ES modules puros, sem build. `import * as THREE from 'three'` (r180; addons em `three/addons/...`). NENHUM arquivo de imagem ou modelo: tudo procedural. Única exceção: músicas próprias em `som/`. Sem logotipo de marca, só nome em texto. Nada de copiar arte/música/logo de jogos.
 Leia `js/data.js` e `js/tracks.js` inteiros antes. Só edite os SEUS arquivos. Metros, segundos, radianos. x leste, z sul, y cima.
 **Heading**: frente = (cos h, 0, sin h), direita = (-sin h, 0, cos h). Modelos com FRENTE em +X, direita +Z; jogo aplica `rotation.y = -h`. Origem do carro: centro, no chão.
 Meta: 60 fps em notebook com GPU integrada em qualidade 'media'. Mundo < 200 draw calls, < 400 mil triângulos (merge + InstancedMesh, materiais reaproveitados, luz falsa por textura/emissivo; no máximo ~3 luzes reais). `dispose()` completo ao trocar de pista.

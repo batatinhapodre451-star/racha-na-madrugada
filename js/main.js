@@ -58,7 +58,7 @@ function start(ev, who, quick = false) {
   G.race = new Race({ event: ev, track, player: { name: G.career?.name || 'Você', carId: who.car.id, stats: who.stats, visual: who.car.visual }, rivals: who.rivals });
   G.world = new World(scene, { quality: q }); G.world.load(track, map, { startS: 0, finishS: ev.mode === 'sprint' || ev.mode === 'arrancada' ? G.race.goal % track.length : 0 }); G.fx = new Fx(scene, { quality: q });
   G.views = G.race.racers.map(r => { const v = buildCar(r.carId, r.visual, { quality: q, detail: r.isPlayer || q === 'alta' }); v.setLights({ on: true }); scene.add(v.group); return v; }); G.turbo = G.career && !quick ? G.career.car.perf?.turbo || 0 : 1;
-  G.mode = 'corrida'; G.paused = false; G.done = 0; G.acc = 0; G.cam = null; stick = 0; ui.hide(); gfx.setScene(scene, camera); if (G.sound) audio.music('corrida'); audio.engine(true); cv.focus(); pose(0); cam(0, true); renderer.compile(scene, camera); if (G.sound && audio.track) ui.toast('Tocando: ' + audio.track);
+  G.mode = 'corrida'; G.paused = false; G.done = 0; G.acc = 0; G.cam = null; stick = 0; ui.hide(); gfx.setScene(scene, camera); if (G.sound) audio.music('corrida'); audio.engine(true, who.car.id); cv.focus(); pose(0); cam(0, true); renderer.compile(scene, camera); if (G.sound && audio.track) ui.toast('Tocando: ' + audio.track);
 }
 const E = new THREE.Euler(0, 0, 0, 'YZX');
 function pose(dt) {
