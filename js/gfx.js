@@ -14,13 +14,15 @@ const Grade = {
     float l=dot(col,vec3(.3,.59,.11)); col=mix(vec3(l),col,1.16); col*=mix(vec3(.93,1.,1.1),vec3(1.06,1.,.95),smoothstep(.05,.7,l)); col+=vec3(.002,.004,.009); col+=vec3(.0,.03,.11)*uN*m;
     col*=1.-smoothstep(.42,.98,r)*.5; gl_FragColor=vec4(max(col,0.),1.); }`,
 };
+// Um único pixel inválido (NaN/infinito) vira um bloco preto enorme quando o brilho o espalha. Aqui ele morre antes do bloom.
+const Limpa = { uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; float f(float x){ return x>0. ? min(x,40.) : 0.; } void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; gl_FragColor=vec4(f(c.r),f(c.g),f(c.b),1.); }' };
 export class Gfx {
   constructor(renderer, scene, camera, { quality = 'media' } = {}) { this.r = renderer; this.scene = scene; this.camera = camera; this.sp = this.ni = 0; const s = renderer.getSize(new THREE.Vector2()); this.w = s.x; this.h = s.y; this.setQuality(quality); }
   setQuality(q) { this.q = q; this._free(); if (q !== 'baixa') this._build(); }
   _free() { if (!this.c) return; for (const p of this.c.passes) p.dispose?.(); this.c.dispose(); this.c = null; }
   _build() {
     const pr = this.r.getPixelRatio(), hi = this.q === 'alta', rt = new THREE.WebGLRenderTarget(Math.max(1, this.w * pr), Math.max(1, this.h * pr), { type: THREE.HalfFloatType, samples: hi ? 4 : 2 }); const c = this.c = new EffectComposer(this.r, rt); c.setPixelRatio(pr);
-    this.rp = new RenderPass(this.scene, this.camera); c.addPass(this.rp); const b = this.bloom = new UnrealBloomPass(new THREE.Vector2(this.w / 2, this.h / 2), .42, .55, .92), ss = b.setSize.bind(b); b.setSize = (w, h) => ss(Math.max(16, w / (hi ? 1 : 2)), Math.max(16, h / (hi ? 1 : 2))); // o passe já começa em meia resolução
+    this.rp = new RenderPass(this.scene, this.camera); c.addPass(this.rp); c.addPass(new ShaderPass(Limpa)); const b = this.bloom = new UnrealBloomPass(new THREE.Vector2(this.w / 2, this.h / 2), .42, .55, .92), ss = b.setSize.bind(b); b.setSize = (w, h) => ss(Math.max(16, w / (hi ? 1 : 2)), Math.max(16, h / (hi ? 1 : 2))); // o passe já começa em meia resolução
     c.addPass(b); this.g = new ShaderPass(Grade); c.addPass(this.g); c.addPass(new OutputPass()); c.setSize(this.w, this.h);
   }
   setScene(scene, camera) { this.scene = scene; this.camera = camera; if (this.rp) { this.rp.scene = scene; this.rp.camera = camera; } }
