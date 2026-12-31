@@ -158,6 +158,6 @@ export class Race {
   hud() {
     const me = this.me, b = me.body, L = this.track.length, D = this.drift, alive = this.racers.reduce((n, r) => n + !r.eliminated, 0);
     return { mode: this.mode, position: me.position, total: this.racers.length, lap: me.lap, laps: this.laps, time: me.finished ? me.finishTime : this.time, kmh: Math.abs(b.v) * 3.6, rpm: b.rpm, gear: b.gear, nitro: b.nitro, score: Math.round(me.score + D.pool * D.combo), combo: D.pool > 0 ? D.combo : 1, progress: this.free ? 0 : clamp(me.progress / this.goal, 0, 1),
-      gaps: this.order.map(r => ({ name: r.name, gap: r.isPlayer ? 0 : (r.progress - me.progress) / Math.max(12, b.v), position: r.position, isPlayer: r.isPlayer })), count: this.count, state: this.state, wrongway: this.wrong, message: this.message, eliminIn: this.mode === 'eliminacao' && alive > 1 ? Math.max(0, (this.racers.length - alive + 1) * L - me.progress) : null };
+      gaps: this.order.map(r => ({ name: r.name, gap: r.isPlayer ? 0 : (r.progress - me.progress) / Math.max(12, b.v), position: r.position, isPlayer: r.isPlayer, score: Math.round(r.score || 0) })), count: this.count, state: this.state, wrongway: this.wrong, message: this.message, eliminIn: this.mode === 'eliminacao' && alive > 1 ? Math.max(0, (this.racers.length - alive + 1) * L - me.progress) : null };
   }
 }

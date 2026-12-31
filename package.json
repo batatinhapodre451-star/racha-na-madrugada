@@ -1,1 +1,1 @@
-{"name":"racha-na-madrugada","private":true,"type":"module","scripts":{"start":"node tools/serve.js"},"devDependencies":{"three":"0.180.0"}}
+{"name":"racha-na-madrugada","private":true,"type":"module","scripts":{"start":"node tools/serve.js"},"devDependencies":{"esbuild":"^0.28.2","three":"0.180.0"}}

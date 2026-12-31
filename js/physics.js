@@ -16,7 +16,7 @@ export class CarBody {
   place(s, off = 0) {
     const p = this.track.at(s, off); this.x = p.x; this.y = p.y; this.z = p.z; this.h = p.h;
     this.v = this.vx = this.vz = this.slip = this.steer = this.rpm = this.throttle = this.brake = 0;
-    this.gear = 1; this.shiftT = this.kick = this.yaw = this.pitch = this.roll = this.spin = this.hit = this.driftT = this.slope = this.accel = 0;
+    this.gear = 1; this.shiftT = this.kick = this.yaw = this.pitch = this.roll = this.spin = this.hit = this.driftT = this.slope = this.accel = 0; this.wallT = 9;
     this.drifting = this.nitroOn = this.offroad = false; this.perfect = this.shifted = false; this.i = this.track.idx(s); this.project();
   }
   // aceleração lateral disponível e giro máximo na velocidade v
@@ -29,19 +29,22 @@ export class CarBody {
   }
   // barreira: tira só a velocidade contra o muro, o resto desliza
   collideWall(dt) {
+    this.wallT += dt; // tempo desde o último contato
     const lim = this.track.wall - HALF_W; let p = this.project(), touched = false;
     for (let k = 0; k < 4 && Math.abs(p.off) > lim; k++) {
       const sg = Math.sign(p.off), nx = -Math.sin(p.h) * sg, nz = Math.cos(p.h) * sg;
       if (!touched) {
         touched = true; const vn = this.vx * nx + this.vz * nz;
         if (vn > 0) {
-          const sp = Math.hypot(this.vx, this.vz) || 1, sin = vn / sp; this.vx -= nx * vn * 1.06; this.vz -= nz * vn * 1.06;
-          const keep = Math.max(.35, 1 - .55 * sin) * Math.max(0, 1 - .25 * dt); this.vx *= keep; this.vz *= keep;
-          this.hit = Math.max(this.hit, clamp(vn / 14, 0, 1));
+          const sp = Math.hypot(this.vx, this.vz) || 1, sin = vn / sp, first = this.wallT > .25; this.vx -= nx * vn * 1.02; this.vz -= nz * vn * 1.02;
+          // perda por ângulo só no primeiro toque; raspando, atrito leve
+          const keep = first ? Math.max(.35, 1 - .55 * sin) : Math.max(0, 1 - .06 * dt); this.vx *= keep; this.vz *= keep;
+          if (first || vn > 4) this.hit = Math.max(this.hit, clamp(vn / 14, 0, 1));
           const along = Math.cos(this.h - p.h) >= 0 ? p.h : p.h + Math.PI, e = wrap(along - this.h); // aponta de volta para a pista
-          if (Math.sign(Math.sin(this.h - p.h)) === sg || Math.abs(e) < .05) this.h += e * clamp(dt * 9 + sin * .35, 0, 1);
+          if (Math.sign(Math.sin(along - this.h)) !== sg) { this.h += e * clamp(dt * 14 + (first ? sin * .35 : 0), 0, 1); if (this.yaw * e < 0) this.yaw *= Math.exp(-30 * dt); } // frente alinha com o muro
           if (sin > .35) this.drifting = false;
         }
+        this.wallT = 0;
       }
       const over = Math.abs(p.off) - lim + .01; this.x -= nx * over; this.z -= nz * over; p = this.project();
     }
