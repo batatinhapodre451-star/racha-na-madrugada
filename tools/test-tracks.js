@@ -1,0 +1,2 @@
+import { getTrack } from '../js/tracks.js';
+for (const t of ['centro','porto','orla','serra','anel']) for (const l of ['a','b','reta']) { const T=getTrack(t,l); let mk=0,md=1e9,ms=0; for(let i=0;i<T.n;i++){mk=Math.max(mk,Math.abs(T.k[i]));ms=Math.max(ms,Math.abs(T.y[(i+1)%T.n]-T.y[i])/T.step);for(let j=i+25;j<T.n;j++){if(T.n-j+i<25)continue;md=Math.min(md,Math.hypot(T.x[i]-T.x[j],T.z[i]-T.z[j]))}} console.log(T.key,Math.round(T.length)+'m','raioMin',Math.round(1/mk),'distEntreTrechos',Math.round(md),'larguraParede',T.wall*2,'rampa',ms.toFixed(2)); }
